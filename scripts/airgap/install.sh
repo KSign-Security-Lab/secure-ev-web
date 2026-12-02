@@ -56,7 +56,8 @@ docker compose up -d c2
 cat <<EOF
 
 Done.
-  - Web UI:  start with 'pnpm dev' (http://<host>:4200)
+  - Web UI:  'pnpm build:web && pnpm start:web' (http://<host>:4200)
+             (production build; 'pnpm dev' shows the Next.js dev overlay)
   - C2:      http://<host>:4204  (agents beacon here)
 Set C2_PUBLIC_URL in .env to an address the targets can reach, then rebuild the
 deploy commands from the Agents page.

@@ -1,0 +1,81 @@
+# syntax=docker/dockerfile:1
+#
+# All-in-one image: the database, the web console and the C2 service in a single
+# container. Running it brings up MySQL 9.5 (the same server the development
+# compose uses), applies the Prisma migrations, seeds the database on first
+# boot, and starts the web app (4200) and the C2 (4204).
+#
+#   pnpm docker:image        # build it and save the tar to the project root
+#   pnpm docker:image:run    # run the whole platform from one container
+#
+# The image is built from this working tree, so it ships whatever is checked
+# out here (including the seed data under packages/prisma/data).
+
+# --- Stage 1: build the sandcat agent binaries (vendored, offline) -----------
+FROM golang:1.24-bookworm AS agent
+WORKDIR /agent
+COPY agent/ ./
+RUN sh build.sh /agent-out
+
+# --- Node.js runtime, copied into the MySQL-based stages below ---------------
+FROM node:22-bookworm-slim AS node
+
+# --- Stage 2: install deps, generate the Prisma client, build the web app ----
+# Built on the MySQL image so the Prisma engines and other native binaries are
+# installed for the same OS the runtime uses (Oracle Linux).
+FROM mysql:9.5.0 AS build
+COPY --from=node /usr/local/bin/node /usr/local/bin/node
+COPY --from=node /usr/local/lib/node_modules /usr/local/lib/node_modules
+ENV COREPACK_HOME=/opt/corepack COREPACK_ENABLE_DOWNLOAD_PROMPT=0
+RUN ln -s ../lib/node_modules/corepack/dist/corepack.js /usr/local/bin/corepack \
+    && corepack enable --install-directory /usr/local/bin \
+    && corepack prepare pnpm@10.33.2 --activate
+WORKDIR /app
+
+# Manifests first for layer caching, then a full workspace install.
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY apps/web/package.json apps/web/
+COPY apps/c2/package.json apps/c2/
+COPY packages/prisma/package.json packages/prisma/
+COPY packages/c2-core/package.json packages/c2-core/
+RUN pnpm install --frozen-lockfile
+
+COPY . .
+# prisma generate validates the datasource env but does not connect.
+RUN DATABASE_URL="mysql://placeholder:placeholder@localhost:3306/placeholder" \
+    pnpm --filter @secure-ev-web/prisma run prisma:generate
+# The console is a client-rendered app, so the production build needs no DB.
+RUN pnpm --filter @secure-ev-web/web run build
+
+# --- Stage 3: runtime — MySQL + web + c2 -------------------------------------
+FROM mysql:9.5.0 AS runtime
+COPY --from=node /usr/local/bin/node /usr/local/bin/node
+
+WORKDIR /app
+# The fully built workspace (node_modules, .next, generated Prisma client, src).
+# Processes are started from their local node_modules/.bin, so the runtime needs
+# no package manager and no network.
+COPY --from=build /app /app
+# Agent binaries, seeded into the payload dir on first boot.
+COPY --from=agent /agent-out/ /opt/agent-binaries/
+COPY docker/allinone/entrypoint.sh /usr/local/bin/bas-entrypoint.sh
+RUN chmod +x /usr/local/bin/bas-entrypoint.sh
+
+# C2_PUBLIC_URL is the address agents are told to call back to (it fills the
+# deploy commands). Override it at `docker run` with an address the targets can
+# reach; it can also be changed later in the Deploy dialog's settings tab.
+ENV NODE_ENV=production \
+    DATABASE_URL="mysql://root:1234@127.0.0.1:3306/attack-database" \
+    MYSQL_ROOT_PASSWORD=1234 \
+    MYSQL_DATABASE=attack-database \
+    C2_PUBLIC_URL="http://127.0.0.1:4204" \
+    C2_HOST=0.0.0.0 \
+    C2_PORT=4204 \
+    C2_PAYLOAD_DIR=/data/payloads \
+    C2_EXFIL_DIR=/data/exfil
+
+# web (4200), c2 (4204). MySQL listens inside the container only.
+EXPOSE 4200 4204
+# Persist the database and collected payloads across restarts.
+VOLUME ["/var/lib/mysql", "/data"]
+ENTRYPOINT ["/usr/local/bin/bas-entrypoint.sh"]

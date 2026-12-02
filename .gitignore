@@ -50,3 +50,6 @@ src/prisma
 apps/c2/data/
 # Agent build output (build from vendored source with agent/build.sh).
 agent/out/
+
+# Built all-in-one Docker image artifact (large; produced by `pnpm docker:image`)
+bas-platform-allinone.tar

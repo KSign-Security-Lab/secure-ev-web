@@ -1,0 +1,20 @@
+# Keep the build context small and reproducible. Dependencies are installed
+# inside the image; the DB data and built artifacts must never be shipped in.
+**/node_modules
+**/.next
+**/.turbo
+**/dist
+
+# Host-side runtime state (would otherwise bloat the context by GBs).
+db/mysql/data
+apps/c2/data
+
+# Built image tarballs and local env.
+*.tar
+.env
+.env.*
+
+# VCS / editor / logs
+.git
+**/*.log
+**/.DS_Store

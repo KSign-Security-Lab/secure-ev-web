@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev --turbo -p 4200",
     "build": "next build",
+    "start": "next start -p 4200",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit"
   },

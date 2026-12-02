@@ -4,9 +4,15 @@
   "private": true,
   "scripts": {
     "dev": "pnpm --filter @secure-ev-web/web run dev",
+    "build:web": "pnpm --filter @secure-ev-web/web run build",
+    "start:web": "pnpm --filter @secure-ev-web/web run start",
     "lint": "pnpm -r run lint",
     "docker:up": "docker compose up -d",
     "docker:down": "docker compose down",
+    "docker:image:build": "docker build -f Dockerfile.allinone -t bas-platform:allinone .",
+    "docker:image:save": "docker save bas-platform:allinone -o bas-platform-allinone.tar",
+    "docker:image": "pnpm run docker:image:build && pnpm run docker:image:save",
+    "docker:image:run": "docker run --rm -p 4200:4200 -p 4204:4204 -e C2_PUBLIC_URL=${C2_PUBLIC_URL:-http://127.0.0.1:4204} -v bas-db:/var/lib/mysql -v bas-data:/data --name bas-platform bas-platform:allinone",
     "prisma:generate": "pnpm --filter @secure-ev-web/prisma run prisma:generate",
     "prisma:seed": "pnpm --filter @secure-ev-web/prisma run prisma:seed",
     "prisma:studio": "pnpm --filter @secure-ev-web/prisma run prisma:studio"

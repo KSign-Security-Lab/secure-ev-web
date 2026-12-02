@@ -41,7 +41,7 @@ five projects sharing this machine.
 
 | Port | Service |
 | ---- | ------- |
-| 4200 | Next.js web app (`pnpm dev`) — operator UI and tRPC API only |
+| 4200 | Next.js web app — operator UI and tRPC API only. Demos/deployments: `pnpm build:web && pnpm start:web` (production build, no dev overlay); `pnpm dev` is for local development only |
 | 4201 | WebSocket notification channel (client fallback when `NEXT_PUBLIC_WS_URL` is unset) |
 | 4202 | MySQL (host mapping for the `mysql` container, which still listens on 3306 internally) |
 | 4203 | Prisma Studio (`pnpm prisma:studio`) |
@@ -52,6 +52,44 @@ from the Integrations page, not through this range.
 
 Ports belonging to external systems (fuzzing targets) are configured through `.env`
 and are not part of this range.
+
+## All-in-one image
+
+A single self-contained image bundles the database, the web console and the C2.
+Running it brings up MySQL 9.5 (the same server as the development compose), applies the Prisma migrations,
+**seeds the database on first boot** and starts the web app (4200) and C2 (4204)
+— no external services required.
+
+```bash
+# Build the image and write ./bas-platform-allinone.tar
+pnpm docker:image
+
+# Run the whole platform from one container (web on 4200, C2 on 4204)
+pnpm docker:image:run
+```
+
+The saved tar can be loaded elsewhere and run directly:
+
+```bash
+docker load -i bas-platform-allinone.tar
+docker run -d --restart unless-stopped -p 4200:4200 -p 4204:4204 \
+  -e C2_PUBLIC_URL=http://<host-ip>:4204 \
+  -v bas-db:/var/lib/mysql -v bas-data:/data --name bas-platform bas-platform:allinone
+```
+
+`C2_PUBLIC_URL` is the address agents call back to (it fills the deploy
+commands); set it to an address the targets can reach. It is saved to the
+database on first start, so changing `-e` later has no effect — change it in
+the Deploy dialog's settings tab instead.
+
+On a host whose firewall drops forwarded traffic to Docker published ports
+(for example one running k3s/kube-router), remote agents cannot reach `-p`
+ports; run the container with `--network host` instead of the `-p` flags.
+
+The named volumes persist the database and collected payloads across restarts;
+seeding only runs on the first boot of a fresh database. Defined by
+`Dockerfile.allinone` and `docker/allinone/`. The image is built from this working
+tree, including the seed data under `packages/prisma/data`.
 
 ## System Model
 
