@@ -1,0 +1,122 @@
+\chapterbreak
+\section{방어 제품 연동 및 탐지 결과 확인}\label{sec:integrations}
+
+연동은 방어 제품의 로그 및 탐지 기록을 플랫폼으로 수집하여 공격 실행 결과와 비교할 수 있도록 하는 기능이다.
+플랫폼은 탐지 여부를 자동으로 판정하지 않으며, 운영자가 수집된 로그와 공격 실행 결과를 비교하여 판단한다(\ref{sec:detect}절).
+
+\subsection{연동 목록}\label{sec:integ-list}
+
+\begin{keep}
+\ui{플레이그라운드} \(\rightarrow\) \ui{연동} 화면에는 지원하는 제품 전체와 각 제품의 연동 상태가 표시된다(그림~\ref{fig:integrations}).
+
+\annot{\textwidth}{integrations.png}{0.856/0.241/1, 0.026/0.417/2, 0.467/0.688/3, 0.596/0.688/4}{연동 목록}{fig:integrations}
+
+\begin{itemize}
+  \item \mk{1} \ui{연동 추가}: 연동할 제품과 연동 방식을 선택한다(\ref{sec:integ-add}절).
+  \item \mk{2} \textbf{요약 카드}: 연동 제품 수, 정상 응답 중인 연동 수, 수집된 로그 건수를 표시한다.
+  \item \mk{3} \ui{연동 방식}: \ui{API} 또는 \ui{에이전트}로 표시된다.
+  \item \mk{4} \ui{상태}: 연동 상태를 표시한다(표~\ref{tab:integ-status}). 목록에서 제품을 클릭하면 설정 창이 열린다.
+\end{itemize}
+\end{keep}
+
+\begin{table}[H]
+\centering\small
+\caption{연동 상태}
+\label{tab:integ-status}
+\tablestyle
+\begin{tabularx}{\textwidth}{l Y}
+\rowcolor{ksblue}\thd{상태} & \thd{의미} \\
+\vnone{설치 대기} & 연결되지 않았거나, 설치 스크립트를 생성한 뒤 로그가 한 건도 수신되지 않은 상태. \\
+\vok{정상} & API 방식에서 연결 테스트 또는 로그 수집에 성공했거나, 에이전트 방식에서 첫 로그를 수신한 상태. \\
+\vwarn{지연} & 정해진 시간 동안 새로 수집된 로그가 없는 상태. 마우스를 올리면 마지막 수집 시각이 표시된다. \\
+\vbad{오류} & API 조회에 실패한 상태. 연결 거부, 인증서 오류, 시간 초과 등의 원인이 함께 표시된다. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\Needspace{0.5\textheight}
+\subsection{연동 추가}\label{sec:integ-add}
+
+\begin{keep}
+\ui{연동 추가} 버튼을 클릭하면 제품 선택 창이 열린다(그림~\ref{fig:integ-add}).
+
+\annot{0.72\textwidth}{integ_add_sel.png}{0.017/0.305/1, 0.883/0.938/2}{연동 제품 선택}{fig:integ-add}
+
+\begin{enumerate}
+  \item \mk{1} 연동할 제품을 클릭한다. API와 수집 에이전트 방식을 모두 지원하는 제품은 연동 방식을 선택한다. 하나의 연동 방식만 지원하는 제품은 해당 방식이 자동으로 선택된다.
+  \item \mk{2} \ui{다음} 버튼을 클릭하면 연동 방식별 설정 창이 열린다.
+\end{enumerate}
+\end{keep}
+
+\begin{table}[H]
+\centering\small
+\caption{연동 방식}
+\label{tab:integ-modes}
+\tablestyle
+\begin{tabularx}{\textwidth}{l p{4.6cm} Y}
+\rowcolor{ksblue}\thd{방식} & \thd{대상 제품} & \thd{설명} \\
+API & Wazuh, Shuffle, VirusTotal 등 조회 API를 제공하는 제품 & 웹 콘솔이 제품의 API를 호출하여 로그를 수집한다(\ref{sec:integ-api}절). \\
+수집 에이전트 & Zeek, Windows Defender, Linux auditd·ufw 등 수집 에이전트 방식으로 연동하는 제품 & 제품 호스트에 로그 수집기를 설치하여 웹 콘솔로 로그를 전송한다(\ref{sec:integ-agent}절). \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\Needspace{0.55\textheight}
+\subsection{API 방식 설정}\label{sec:integ-api}
+
+\begin{keep}
+\annot{0.78\textwidth}{integ_api.png}{0.017/0.188/1, 0.017/0.302/2, 0.051/0.419/3, 0.017/0.482/4, 0.017/0.952/5, 0.177/0.952/6, 0.886/0.952/7}{API 방식 설정 창(Wazuh)}{fig:integ-api}
+
+\begin{enumerate}
+  \item \mk{1} \ui{엔드포인트}에 제품의 API 주소를 입력한다. 예: \texttt{https://wazuh.local:55000}
+  \item \mk{2} \ui{인증 정보}에 API 키를 입력한다. 이미 저장된 인증 정보가 있으면 비워 두어도 기존 값이 유지된다.
+  \item \mk{3} 내부망의 자체 서명 인증서를 사용하는 제품이면 \ui{자체 서명 TLS 인증서 허용}을 선택한다. 신뢰할 수 있는 내부 서버에만 사용한다.
+  \item \mk{7} \ui{저장} 버튼을 클릭한다.
+  \item \mk{5} \ui{연결 테스트} 버튼을 클릭하여 접속 상태를 확인한다.
+  \item \mk{6} \ui{지금 수집} 버튼을 클릭하여 로그를 수집한다. \mk{4} 수집된 로그는 \ui{최근 수집 로그}에 표시된다.
+\end{enumerate}
+\end{keep}
+
+\note{VirusTotal과 같은 외부 클라우드 서비스는 인터넷 연결이 필요하므로 폐쇄망에서는 연동할 수 없다.}
+
+\Needspace{0.45\textheight}
+\subsection{수집 에이전트 방식 설정}\label{sec:integ-agent}
+
+\begin{keep}
+\annot{0.9\textwidth}{integ_agent.png}{0.017/0.240/1, 0.017/0.304/2}{수집 에이전트 방식 설정 창(Linux auditd / ufw)}{fig:integ-agent}
+
+\begin{enumerate}
+  \item \mk{1} \ui{설치 스크립트 생성} 버튼을 클릭한다. 생성된 스크립트와 로그 전송 주소가 표시된다.
+  \item \ui{복사} 버튼을 클릭하여 스크립트를 복사하고, 로그가 저장되는 제품 호스트에서 실행한다.
+  \item \mk{2} 첫 로그가 수신되면 \ui{최근 수집 로그}에 표시되고, 연동 상태가 \vok{정상}으로 바뀐다.
+\end{enumerate}
+\end{keep}
+
+\begin{itemize}
+  \item 설치 스크립트를 다시 생성하면 새 인증 토큰이 발급되고 이전 토큰은 사용할 수 없게 된다. 기존에 설치되어 실행 중인 수집기도 이전 토큰을 사용하므로 로그 전송이 거부된다. 스크립트를 다시 생성한 경우에는 제품 호스트에서 새 스크립트를 다시 실행한다.
+  \item 제품 호스트는 웹 콘솔의 4200 포트에 접속할 수 있어야 한다. 로그 전송 주소가 \texttt{localhost}로 표시되면, 웹 브라우저에서 \texttt{localhost}가 아닌 서버 주소로 웹 콘솔에 접속한 뒤 스크립트를 다시 생성한다.
+\end{itemize}
+
+\Needspace{0.4\textheight}
+\subsection{탐지 결과 확인}\label{sec:detect}
+
+공격 실행 결과와 방어 제품의 로그를 다음 순서로 비교하여 탐지 여부를 확인한다.
+
+\begin{enumerate}
+  \item \textbf{실행 시간 범위 확인}: 공격 실행 목록에서 \ui{생성일}을 확인하고, 시험이 종료된 시각을 함께 기록하여 로그 조회에 사용할 시간 범위를 설정한다. 공격 실행 상세 화면에서 단계별 실행기, 종료 코드, 출력을 확인하고 실제로 실행된 단계를 정리한다(\ref{sec:op-result}절).
+  \item \textbf{수집 로그 확인}: 연동 목록에서 대상 호스트를 감시하는 제품을 클릭한다. API 방식으로 연동한 제품은 \ui{지금 수집} 버튼을 클릭하여 최신 로그를 수집한다. \ui{최근 수집 로그}에서 공격 실행 시간대에 발생한 기록을 찾는다. 각 로그 행에는 발생 시각, 심각도, 출처, 요약 메시지가 표시된다.
+  \item \textbf{원본 확인}: 로그 행을 클릭하면 원본 로그(JSON)가 펼쳐진다. 원본의 호스트 이름, 프로세스, 명령줄, 탐지 규칙 등의 정보가 공격 실행의 대상 에이전트(호스트) 및 실행 명령과 일치하는지 확인한다.
+  \item \textbf{판정 기록}: 단계별 실행 결과와 관련된 탐지 기록 또는 경보를 확인하여 탐지 여부를 판단한다. 로그 수집 상태나 판정 근거가 불충분한 경우에는 판정을 보류한다.
+  \begin{itemize}
+    \item 실행되지 않은 단계(\vnone{건너뜀} 등)는 탐지 여부 판정에서 제외한다.
+    \item 종료 코드가 0이 아닌 단계도 명령 자체는 실행되었을 수 있다(\ref{sec:quickstart}장 작업 4 참고). 실행 결과를 검토하여 판정 대상에 포함할지 결정한다.
+  \end{itemize}
+\end{enumerate}
+
+\begin{itemize}
+  \item 일반 로그가 수집되었다는 것만으로 방어 제품이 공격 행위를 탐지했다고 볼 수 없으며, 로그가 수집되지 않았다는 것만으로 미탐지로 단정할 수도 없다. 판정에는 제품의 탐지 규칙이나 경보에 해당하는 기록을 근거로 사용하고, 연동 상태가 \vok{정상}인지 함께 확인한다.
+  \item 로그 행에 표시되는 시각은 제품에서 사건이 발생한 시각이다. 마우스를 올리면 플랫폼이 로그를 수신한 시각이 표시된다. 수집기는 여러 건의 로그를 묶어서 전송하므로 로그 수신이 지연되거나 수신 순서가 달라질 수 있다. 시간 비교에는 발생 시각을 사용한다.
+  \item 현재 버전에서는 공격 실행 상세 화면에 단계별 실행 시각이 표시되지 않는다. 단계별로 정확히 비교하려면 단계 수를 줄여 공격 실행을 나누거나, 터미널(\ref{sec:terminal}절)에서 명령을 하나씩 실행하며 시각을 기록한다.
+\end{itemize}
+
+\note{본 문서의 시험 환경에는 연동된 방어 제품이 없어, 로그가 수집된 화면은 수록하지 않았다.}

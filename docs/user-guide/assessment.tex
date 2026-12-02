@@ -1,0 +1,50 @@
+\chapterbreak
+\section{평가 계획 관리}\label{sec:assessment}
+
+평가는 동일한 시험을 반복 수행하기 위해 Ability의 실행 순서와 대상 에이전트를 저장한 시험 계획이다.
+저장된 평가 계획을 불러와 공격 실행을 구성할 수 있다. 평가 등록은 필수 과정이 아니며, 공격 실행 화면에서 직접 구성할 수도 있다(8장).
+
+\subsection{평가 등록}\label{sec:assessment-create}
+
+\begin{keep}
+\ui{플레이그라운드} \(\rightarrow\) \ui{평가} 화면에서 \ui{등록} 버튼을 클릭하면 평가 등록 창이 열린다(그림~\ref{fig:assess-form}).
+
+\annot{0.7\textwidth}{assess_form.png}{0.017/0.197/1, 0.407/0.197/2, 0.797/0.197/3, 0.017/0.324/4, 0.072/0.398/5, 0.136/0.583/6, 0.886/0.952/7}{평가 등록 창}{fig:assess-form}
+
+\begin{enumerate}
+  \item \mk{1} \ui{이름}을 입력한다. 예: 시험 호스트 기본 정보 수집
+  \item \mk{2} \ui{평가 대상}에 시험 대상의 이름 또는 설명을 입력한다. 예: 시험 호스트(\texttt{bas-test-01})
+  \item \mk{3} \ui{반복 횟수}를 입력한다.
+  \item \mk{4} Ability 검색창에서 이름, 전술, 기법으로 Ability를 검색하여 클릭한다. \mk{5} 등록된 Ability는 공격 실행 시 목록 순서대로 실행되며, 화살표 버튼으로 순서를 변경할 수 있다.
+  \item \mk{6} \ui{대상 에이전트}를 선택한다. 접속한 에이전트가 없으면 선택하지 않고 저장한 뒤, 공격 실행을 구성할 때 선택할 수 있다.
+  \item \mk{7} \ui{저장} 버튼을 클릭한다.
+\end{enumerate}
+\end{keep}
+
+\note{반복 횟수는 평가 계획에 기록되는 설정값이며, 현재 버전에서는 지정한 횟수만큼 자동으로 반복 실행되지 않는다.}
+
+\Needspace{0.55\textheight}
+\subsection{평가 상세 및 공격 실행}\label{sec:assessment-run}
+
+\begin{keep}
+평가 목록에서 평가 이름을 클릭하면 상세 창이 열린다(그림~\ref{fig:assess-detail}).
+
+\annot{0.75\textwidth}{assess_detail.png}{0.038/0.159/1, 0.017/0.274/2, 0.017/0.507/3, 0.788/0.952/4}{평가 상세 창}{fig:assess-detail}
+
+\begin{itemize}
+  \item \mk{1} \textbf{요약}: 평가 대상, 등록된 공격 수, 반복 횟수, 최근 실행 시각을 표시한다.
+  \item \mk{2} \ui{포함된 Ability}: 등록된 Ability와 전술, 기법 ID, 플랫폼을 표시한다. 평가 등록 후 라이브러리에서 삭제된 Ability는 ``라이브러리에서 삭제됨''으로 표시된다.
+  \item \mk{3} \ui{실행 이력}: 현재 버전에서는 평가별 실행 이력이 표시되지 않는다. \ui{공격 실행 목록 보기}를 클릭하여 공격 실행 화면에서 결과를 확인한다.
+  \item \mk{4} \ui{공격 실행 시작}: 평가에 등록된 Ability 순서와 대상 에이전트가 적용된 공격 실행 구성 창을 연다.
+\end{itemize}
+\end{keep}
+
+등록된 평가를 실행하는 방법은 다음과 같다.
+
+\begin{enumerate}
+  \item 상세 창에서 \ui{공격 실행 시작} 버튼을 클릭한다.
+  \item 열린 공격 실행 구성 창에서 대상 에이전트와 실행 계획을 확인한다.
+  \item 필요한 변수와 변수 추출 규칙을 추가한 뒤 \ui{시작} 버튼을 클릭한다(\ref{sec:op-build}절). 이때 평가의 최근 실행 시각이 기록된다.
+\end{enumerate}
+
+평가를 삭제해도 해당 평가로 이미 시작한 공격 실행과 결과는 삭제되지 않는다.

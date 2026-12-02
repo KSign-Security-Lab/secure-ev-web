@@ -1,0 +1,91 @@
+\chapterbreak
+\section{시작 가이드}\label{sec:quickstart}
+
+이 장에서는 시험용 호스트에 에이전트를 배포하고, 시스템 정보를 조회하는 두 개의 Ability로 공격 실행을 수행한 뒤 결과를 확인하는 과정을 다섯 개의 작업으로 안내한다.
+각 작업의 자세한 설명은 괄호 안의 절을 참고한다. 이 장의 화면은 표~\ref{tab:qs-cond}의 조건으로 수행한 실제 시험 화면이다. 호스트 이름과 에이전트 ID(Paw)는 예제 환경의 값이며, 실제 환경에서는 다르게 표시된다.
+이 장에서 `작업'은 시작 가이드의 진행 순서를, `단계'는 공격 실행에 포함된 개별 Ability의 실행 순서를 의미한다.
+
+\begin{table}[H]
+\centering\small
+\caption{시작 가이드의 시험 조건}
+\label{tab:qs-cond}
+\tablestyle
+\begin{tabularx}{\textwidth}{l Y}
+\rowcolor{ksblue}\thd{항목} & \thd{값} \\
+대상 호스트 & \texttt{bas-test-01} (플랫폼 서버에서 실행한 Ubuntu 24.04 시험용 컨테이너, Linux x86-64) \\
+에이전트 & \texttt{ig6zpb} (기본 배포 명령으로 설치) \\
+첫 번째 Ability & Current kernel information enumeration (T1059.004, 명령 \texttt{uname -srm}) \\
+두 번째 Ability & Discover System Language by Environment Variable Query (T1614.001, 명령 \texttt{env | grep LANG; printenv LANG; set | grep LANG}) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+두 Ability는 시스템 정보를 조회하기만 하며 대상 호스트의 파일이나 설정을 변경하지 않는다.
+
+\subsection{작업 1: 시험 대상 준비}
+
+\begin{enumerate}
+  \item 상단 메뉴에서 \ui{플레이그라운드} \(\rightarrow\) \ui{에이전트}를 클릭한다.
+  \item \ui{에이전트 배포} 버튼을 클릭하고, \ui{Linux}를 선택한 뒤 \ui{기본} 설치 명령을 \ui{복사}한다(\ref{sec:deploy}절).
+  \item 시험용 호스트의 터미널에서 복사한 명령을 실행한다.
+  \item 배포 창 하단에 대상 호스트 이름과 에이전트 ID가 표시되면(예: ``\texttt{bas-test-01}이(가) \texttt{ig6zpb}(으)로 접속했습니다'') 창을 닫는다.
+\end{enumerate}
+
+\textbf{확인}: 에이전트 목록에 대상 호스트가 \vok{신뢰} 상태로 표시되는지 확인한다(그림~\ref{fig:agents}).
+
+\subsection{작업 2: 공격 절차 선택}
+
+\begin{enumerate}
+  \item 상단 메뉴에서 \ui{플레이그라운드} \(\rightarrow\) \ui{Ability}를 클릭한다.
+  \item 검색창에 \texttt{Current kernel information}을 입력하고 Enter 키를 누른다(\ref{sec:ability-view}절).
+  \item 검색 결과에서 Ability 이름을 클릭하고, \ui{실행 환경} 탭에서 실행될 명령(\texttt{uname -srm})을 확인한 뒤 창을 닫는다.
+  \item 같은 방법으로 Discover System Language by Environment Variable Query의 명령을 확인한다.
+\end{enumerate}
+
+\Needspace{0.45\textheight}
+\Needspace{0.85\textheight}
+\subsection{작업 3: 공격 실행}
+
+\begin{keep}
+\begin{enumerate}
+  \item 상단 메뉴에서 \ui{플레이그라운드} \(\rightarrow\) \ui{공격 실행}을 클릭하고, \ui{새 공격 실행} 버튼을 클릭한다.
+  \item \mk{1} \ui{이름}에 ``시작 가이드 예제''를 입력한다.
+  \item \mk{2} \ui{대상 에이전트}에서 \texttt{bas-test-01}을 선택한다.
+  \item \mk{3} \ui{Ability 추가} 검색창에서 작업 2에서 확인한 두 Ability를 차례로 검색하여 클릭한다. \mk{4} 오른쪽 \ui{실행 계획}에 추가한 순서대로 표시된다.
+  \item \mk{5} \ui{시작} 버튼을 클릭한다(\ref{sec:op-build}절).
+\end{enumerate}
+
+\annot{0.82\textwidth}{qs_builder.png}{0.017/0.179/1, 0.126/0.287/2, 0.017/0.400/3, 0.546/0.182/4, 0.886/0.953/5}{시작 가이드 예제의 공격 실행 구성}{fig:qs-build}
+\end{keep}
+
+\Needspace{0.4\textheight}
+\subsection{작업 4: 실행 결과 확인}
+
+\begin{enumerate}
+  \item 공격 실행 목록에서 ``시작 가이드 예제''를 클릭한다. 모든 실행 단계가 끝나면 상태가 \ui{종료}로 표시된다. 공격 실행 상태가 \ui{종료}로 변경되면 해당 시각을 기록한다.
+  \item \mk{1} 첫 번째 실행 단계의 \vok{완료} 상태를 클릭하여 \mk{2} 종료 코드와 출력을 확인한다(\ref{sec:op-result}절).
+  \item 두 번째 실행 단계의 \vok{완료} 상태도 클릭하여 종료 코드와 출력을 확인한다.
+\end{enumerate}
+
+\annot{\textwidth}{qs_detail_cell.png}{0.099/0.458/1, 0.889/0.562/2}{예제 실행 결과: 첫 번째 실행 단계}{fig:qs-result1}
+
+첫 번째 실행 단계는 종료 코드 0으로 끝났으며, 출력 \texttt{Linux 6.8.0-90-generic x86\_64}에서 대상 호스트의 커널 정보가 조회된 것을 확인할 수 있다.
+
+\begin{keep}
+\annot{\textwidth}{qs_detail_cell2.png}{0.461/0.458/1, 0.889/0.562/2}{예제 실행 결과: 두 번째 실행 단계}{fig:qs-result2}
+
+두 번째 실행 단계도 \vok{완료}로 표시되지만 종료 코드가 1이고 출력이 없다. 시험용 컨테이너에 \texttt{LANG} 환경 변수가 설정되어 있지 않아 명령이 일치하는 값을 찾지 못했기 때문이다.
+이처럼 \vok{완료}는 실행 결과가 수신되었다는 의미이며, 명령의 성공 여부는 종료 코드와 출력을 함께 확인하여 판단한다.
+\end{keep}
+
+\subsection{작업 5: 방어 제품 로그 확인}
+
+방어 제품이 연동되어 있으면, 공격 실행 시간대에 해당 제품이 수집한 로그와 탐지 기록을 확인한다(\ref{sec:detect}절).
+
+\begin{enumerate}
+  \item 공격 실행 목록에서 ``시작 가이드 예제''의 \ui{생성일}을 확인하고, 시험이 종료된 시각을 함께 기록한다.
+  \item 상단 메뉴에서 \ui{플레이그라운드} \(\rightarrow\) \ui{연동}을 클릭하고, 대상 호스트를 감시하는 제품을 클릭한다. API 방식으로 연동한 제품은 \ui{지금 수집} 버튼을 클릭하여 최신 로그를 수집한다.
+  \item \ui{최근 수집 로그}에서 공격 실행 시간대에 발생한 기록 중 대상 호스트(\texttt{bas-test-01}) 및 실행 명령(\texttt{uname}, \texttt{env} 등)과 관련된 기록을 확인한다.
+\end{enumerate}
+
+\note{이 예제를 수행한 시험 환경에는 연동된 방어 제품이 없어 작업 5의 화면은 수록하지 않았다.}

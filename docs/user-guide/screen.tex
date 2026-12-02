@@ -1,0 +1,45 @@
+\chapterbreak
+\section{화면 구성}\label{sec:screen}
+
+\subsection{전체 화면}
+
+\begin{keep}
+웹 콘솔에 접속하면 대시보드가 표시된다(그림~\ref{fig:dashboard}). 각 기능은 화면 상단의 메뉴에서 접근할 수 있다.
+
+\annot{\textwidth}{dashboard.png}{0.158/0.115/1, 0.877/0.028/2, 0.026/0.708/3, 0.026/0.887/4, 0.352/0.887/5}{대시보드}{fig:dashboard}
+
+\begin{itemize}
+  \item \mk{1} \textbf{상단 메뉴}: \ui{대시보드}, \ui{플레이그라운드}, \ui{분석} 메뉴가 있다. \ui{플레이그라운드}와 \ui{분석}은 클릭하면 하위 메뉴가 표시된다(표~\ref{tab:menu}).
+  \item \mk{2} \textbf{언어 선택}: 화면 표시 언어를 한국어 또는 영어로 변경한다.
+  \item \mk{3} \textbf{요약 카드}: 등록된 Ability 수, 에이전트 수, 신뢰·비신뢰 에이전트 수를 표시한다.
+  \item \mk{4} \textbf{MITRE ATT\&CK 커버리지}: Ability로 실행할 수 있는 Enterprise 기법의 비율을 표시한다.
+  \item \mk{5} \textbf{Ability 분포}: ATT\&CK 전술별, 플랫폼·유형별 Ability 수를 표시한다. \ui{전체 보기}를 클릭하면 해당 메뉴로 이동한다.
+\end{itemize}
+\end{keep}
+
+대시보드 아래쪽에는 신뢰 상태, 플랫폼, 권한별 \textbf{에이전트 분포}가 표시된다. 배포된 에이전트가 없으면 이 영역에 \ui{에이전트 배포} 버튼이 표시된다.
+
+\Needspace{14\baselineskip}
+\subsection{메뉴 구성}\label{sec:menu}
+
+\begin{table}[H]
+\centering\small
+\caption{메뉴 구성}
+\label{tab:menu}
+\tablestyle
+\begin{tabularx}{\textwidth}{l l Y l}
+\rowcolor{ksblue}\thd{상위 메뉴} & \thd{메뉴} & \thd{주요 기능} & \thd{관련 장} \\
+대시보드 & --- & 전체 현황 요약 & 3장 \\
+플레이그라운드 & 에이전트 & 에이전트 배포, 상태 확인, 명령 실행, 종료 & 5장 \\
+ & Ability & 공격 절차 검색·조회·등록·삭제 & 6장 \\
+ & 공격 실행 & 공격 실행 구성·시작·결과 확인 & 8장 \\
+ & ATT\&CK 커버리지 & 라이브러리가 지원하는 기법 범위 확인 & 6장 \\
+ & 평가 & 반복 수행할 시험 계획 관리 & 7장 \\
+ & 연동 & 방어 제품 로그 수집 설정 및 확인 & 9장 \\
+분석 & 코드 분석, 취약점 DB & 소스코드·취약점 분석 & --- \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\ui{분석} 메뉴의 \ui{코드 분석}은 소스코드를 업로드하여 취약 패턴을 분석하는 화면이며, \ui{취약점 DB}는 취약점 시그니처(패턴 ID, CWE, 위험도, API 등)를 검색·조회하는 화면이다.
+두 메뉴의 일부 기능은 아직 시제품 단계이므로, 시험 결과는 \ui{플레이그라운드} 메뉴의 결과를 기준으로 판단한다.

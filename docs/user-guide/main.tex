@@ -1,0 +1,103 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{style}
+
+% ---------- Guide-specific typography (overrides the tech-doc defaults) ----------
+\setstretch{1.2}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em}
+\usepackage{enumitem}
+\setlist{itemsep=2pt, topsep=3pt, parsep=0pt, leftmargin=1.4em}
+\setlist[enumerate]{leftmargin=1.6em}
+
+\titleformat{\section}
+  {\color{ksblue}\bfseries\Large}{\thesection.}{0.5em}{}[{\color{ksblue!40}\titlerule[0.6pt]}]
+\titlespacing*{\section}{0pt}{0.4em}{1.1em}
+\titleformat{\subsection}
+  {\color{ksblue}\bfseries\large}{\thesubsection.}{0.5em}{}
+\titlespacing*{\subsection}{0pt}{1.4em}{0.4em}
+\let\basetablestyle\tablestyle
+\renewcommand{\tablestyle}{\basetablestyle\renewcommand{\arraystretch}{1.3}}
+
+% New chapter: start on a fresh page only when little space is left
+\newcommand{\chapterbreak}{\clearpage}
+
+% On-screen label (button, tab, field) rendered as a small chip
+\newcommand{\ui}[1]{{\setlength{\fboxsep}{1.4pt}\fcolorbox{ksblue!30}{kslight!55}{\small\strut #1}}}
+
+% Screenshot with a thin gray frame
+\newcommand{\framed}[2]{{\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.4pt}\fcolorbox{ksgray!45}{white}{\includegraphics[width=\dimexpr#1-0.8pt\relax]{screenshots/#2}}}}
+% Full-width figure: \shot{width}{file}{caption}{label}
+\newcommand{\shot}[4]{%
+  \begin{figure}[H]\centering\framed{#1}{#2}\caption{#3}\label{#4}\end{figure}}
+% Text on the left, tall screenshot on the right:
+% \beside{image width}{file}{caption}{label}{text}
+\newcommand{\beside}[5]{%
+  \par\noindent
+  \begin{minipage}[t]{\dimexpr\textwidth-#1-6mm}\vspace{0pt}#5\end{minipage}\hfill
+  \begin{minipage}[t]{#1}\vspace{0pt}\centering\framed{\linewidth}{#2}
+    \captionof{figure}{#3}\label{#4}\end{minipage}\par\medskip}
+
+% Numbered marker (screen callouts and the matching references in the text)
+\tikzset{mk/.style={circle, fill=ksred, draw=white, line width=0.6pt, text=white,
+  font=\scriptsize\bfseries\sffamily, inner sep=0pt, minimum size=4.4mm}}
+\newcommand{\mk}[1]{\tikz[baseline=(c.base)]\node[mk](c){#1};}
+% Screenshot with numbered markers. #3 = x/y/n list, x and y as fractions of the
+% image measured from the top-left corner (values outside 0..1 sit outside the frame).
+\newcommand{\markimg}[3]{%
+  \begin{tikzpicture}
+    \node[anchor=south west, inner sep=0] (img) at (0,0) {\framed{#1}{#2}};
+    \begin{scope}[x={(img.south east)}, y={(img.north west)}]
+      \foreach \mx/\my/\mn in {#3} { \node[mk] at ({\mx},{1-\my}) {\mn}; }
+    \end{scope}
+  \end{tikzpicture}}
+% Figure with markers: \annot{width}{file}{markers}{caption}{label}
+\newcommand{\annot}[5]{%
+  \begin{figure}[H]\centering\markimg{#1}{#2}{#3}\caption{#4}\label{#5}\end{figure}}
+% Non-floating figure with markers, for use inside the keep environment
+\newcommand{\annotb}[5]{%
+  \par\smallskip{\centering\markimg{#1}{#2}{#3}\par}\captionof{figure}{#4}\label{#5}\par\smallskip}
+% Keep a figure together with the list that explains it (no page break inside)
+\newenvironment{keep}{\par\noindent\begin{minipage}{\textwidth}\let\annot\annotb\setlength{\parskip}{\the\parskip}}{\end{minipage}\par\medskip}
+% Text left, marked screenshot right: \besidem{width}{file}{markers}{caption}{label}{text}
+\newcommand{\besidem}[6]{%
+  \par\noindent
+  \begin{minipage}[t]{\dimexpr\textwidth-#1-12mm}\vspace{0pt}#6\end{minipage}\hfill
+  \begin{minipage}[t]{\dimexpr#1+6mm}\vspace{0pt}\raggedleft\markimg{\dimexpr\linewidth-6mm\relax}{#2}{#3}
+    \captionof{figure}{#4}\label{#5}\end{minipage}\par\medskip}
+
+% Tip box
+\newcommand{\note}[1]{%
+  \par\smallskip\noindent
+  {\setlength{\fboxsep}{6pt}\colorbox{kslight!70}{\parbox{\dimexpr\textwidth-12pt}{\small\setstretch{1.15}%
+    \textcolor{ksblue}{\bfseries 참고}\quad #1}}}%
+  \par\smallskip}
+% Caution box
+\newcommand{\caution}[1]{%
+  \par\smallskip\noindent
+  {\setlength{\fboxsep}{6pt}\fcolorbox{ksred!70}{ksred!6}{\parbox{\dimexpr\textwidth-12.8pt}{\small\setstretch{1.15}%
+    \textcolor{ksred}{\bfseries 주의}\quad #1}}}%
+  \par\smallskip}
+% "Done when" checklist
+\newenvironment{donelist}{\par\noindent\textbf{설정 완료 확인}\begin{itemize}[label=\textcolor{vok}{\ding{51}}]}{\end{itemize}}
+
+\begin{document}
+\sloppy
+
+\input{cover}
+
+\input{copyright}
+
+\input{tocs}
+
+\input{overview}
+\input{prepare}
+\input{screen}
+\input{quickstart}
+\input{agents}
+\input{abilities}
+\input{assessment}
+\input{operations}
+\input{integrations}
+\input{trouble}
+
+\end{document}
